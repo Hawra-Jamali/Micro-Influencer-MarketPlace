@@ -1,0 +1,457 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Backend test page</title>
+  <style>
+    body { font-family: Arial, sans-serif; max-width: 520px; margin: 2rem auto; padding: 0 1rem; }
+    input, select, button { display: block; width: 100%; margin: 0.4rem 0; padding: 0.5rem; font-size: 1rem; }
+    pre { background: #f2f2f2; padding: 1rem; min-height: 4rem; white-space: pre-wrap; }
+    section { margin-bottom: 2rem; }
+  </style>
+</head>
+<body>
+  <h1>Backend test page</h1>
+  <p>Use this page to check that the server works. We will replace it with real pages later.</p>
+
+  <section>
+    <h2>Register</h2>
+    <input id="reg-name" placeholder="Name">
+    <input id="reg-email" placeholder="Email">
+    <input id="reg-password" type="password" placeholder="Password (8+ characters)">
+    <select id="reg-role">
+      <option value="creator">Creator</option>
+      <option value="brand">Brand</option>
+    </select>
+    <button onclick="registerUser()">Register</button>
+  </section>
+
+  <section>
+    <h2>Log in</h2>
+    <input id="login-email" placeholder="Email">
+    <input id="login-password" type="password" placeholder="Password">
+    <button onclick="loginUser()">Log in</button>
+    <button onclick="whoAmI()">Who am I?</button>
+    <button onclick="logoutUser()">Log out</button>
+  </section>
+
+    <section>
+    <h2>Creator profile (log in as a creator first)</h2>
+    <select id="pf-niche">
+      <option>Food</option>
+      <option>Fashion</option>
+      <option>Tech</option>
+      <option>Beauty</option>
+      <option>Fitness</option>
+      <option>Travel</option>
+      <option>Gaming</option>
+      <option>Education</option>
+      <option>Lifestyle</option>
+      <option>Other</option>
+    </select>
+    <input id="pf-followers" placeholder="Followers, e.g. 5000">
+    <input id="pf-engagement" placeholder="Engagement rate %, e.g. 4.5">
+    <input id="pf-link" placeholder="Sample link, e.g. https://instagram.com/yourname">
+    <button onclick="saveProfile()">Save profile</button>
+    <button onclick="loadProfile()">Load my profile</button>
+  </section>
+
+  <section>
+    <h2>Admin: review profiles (log in as admin first)</h2>
+    <button onclick="listPending()">List pending profiles</button>
+    <input id="rv-user" placeholder="User id from the list, e.g. 2">
+    <input id="rv-reason" placeholder="Reason (needed only when rejecting)">
+    <button onclick="reviewProfile('approved')">Approve</button>
+    <button onclick="reviewProfile('rejected')">Reject</button>
+  </section>
+
+    <section>
+    <h2>Content submissions</h2>
+    <input id="sb-app" placeholder="Application id, e.g. 1">
+    <input id="sb-link" placeholder="Content link, e.g. https://instagram.com/p/abc (creator)">
+    <input id="sb-note" placeholder="Note to the brand (creator, optional)">
+    <input id="sb-comment" placeholder="Comment (brand: required when asking for changes)">
+    <button onclick="submitContent()">Creator: Submit content</button>
+    <button onclick="reviewContent('approved')">Brand: Approve content</button>
+    <button onclick="reviewContent('revision')">Brand: Request changes</button>
+  </section>
+
+    <section>
+    <h2>Brand: campaigns (log in as a brand first)</h2>
+    <input id="cp-id" placeholder="Campaign id (needed for Edit, Publish, Cancel)">
+    <input id="cp-title" placeholder="Title">
+    <input id="cp-deliverables" placeholder="Deliverables, e.g. 2 Instagram reels">
+    <select id="cp-niche">
+      <option>Food</option>
+      <option>Fashion</option>
+      <option>Tech</option>
+      <option>Beauty</option>
+      <option>Fitness</option>
+      <option>Travel</option>
+      <option>Gaming</option>
+      <option>Education</option>
+      <option>Lifestyle</option>
+      <option>Other</option>
+    </select>
+    <input id="cp-budget" placeholder="Budget, e.g. 300">
+    <input id="cp-min" placeholder="Minimum followers, e.g. 2000">
+    <input id="cp-max" placeholder="Maximum followers, e.g. 9000">
+    <input id="cp-deadline" type="date">
+    <button onclick="createCampaign()">Create (as Draft)</button>
+    <button onclick="editCampaign()">Edit campaign</button>
+    <button onclick="publishCampaign()">Publish</button>
+    <button onclick="cancelCampaign()">Cancel campaign</button>
+    <button onclick="myCampaigns()">List my campaigns</button>
+  </section>
+
+  <section>
+    <h2>Creator: browse open campaigns (log in as a creator first)</h2>
+    <select id="br-niche">
+      <option value="">Any niche</option>
+      <option>Food</option>
+      <option>Fashion</option>
+      <option>Tech</option>
+      <option>Beauty</option>
+      <option>Fitness</option>
+      <option>Travel</option>
+      <option>Gaming</option>
+      <option>Education</option>
+      <option>Lifestyle</option>
+      <option>Other</option>
+    </select>
+    <input id="br-budget" placeholder="Minimum budget, e.g. 200">
+    <button onclick="browseCampaigns()">Browse open campaigns</button>
+  </section>
+
+    <section>
+    <h2>Applications (use the role named on each button)</h2>
+    <input id="ap-campaign" placeholder="Campaign id, e.g. 1">
+    <input id="ap-message" placeholder="Your message to the brand (creator, when applying)">
+    <input id="ap-id" placeholder="Application id, e.g. 1 (for Withdraw, Accept, Reject)">
+    <input id="ap-reason" placeholder="Reason (optional, when rejecting)">
+    <button onclick="applyToCampaign()">Creator: Apply to campaign</button>
+    <button onclick="myApplications()">Creator: My applications</button>
+    <button onclick="withdrawApplication()">Creator: Withdraw application</button>
+    <button onclick="campaignApplications()">Brand: View applications for campaign</button>
+    <button onclick="decideApplication('accepted')">Brand: Accept application</button>
+    <button onclick="decideApplication('rejected')">Brand: Reject application</button>
+  </section>
+
+    <section>
+    <h2>Matching</h2>
+    <input id="mt-campaign" placeholder="Campaign id, e.g. 1">
+    <button onclick="rankedCreators()">Brand: Ranked creators for campaign</button>
+    <button onclick="myScore()">Creator: My match score for campaign</button>
+    <input id="w-niche" placeholder="Weight: niche, e.g. 0.4">
+    <input id="w-follower" placeholder="Weight: follower fit, e.g. 0.25">
+    <input id="w-engagement" placeholder="Weight: engagement, e.g. 0.25">
+    <input id="w-rating" placeholder="Weight: rating, e.g. 0.1">
+    <button onclick="loadWeights()">Admin: Load weights</button>
+    <button onclick="saveWeights()">Admin: Save weights (must add up to 1)</button>
+  </section>
+
+    <section>
+    <h2>Content submissions</h2>
+    <input id="sb-app" placeholder="Application id, e.g. 1">
+    <input id="sb-link" placeholder="Content link, e.g. https://instagram.com/p/abc (creator)">
+    <input id="sb-note" placeholder="Note to the brand (creator, optional)">
+    <input id="sb-comment" placeholder="Comment (brand: required when asking for changes)">
+    <button onclick="submitContent()">Creator: Submit content</button>
+    <button onclick="reviewContent('approved')">Brand: Approve content</button>
+    <button onclick="reviewContent('revision')">Brand: Request changes</button>
+  </section>
+
+    <section>
+    <h2>Admin: users, statistics, audit log (log in as admin first)</h2>
+    <input id="us-role" placeholder="Filter by role: brand, creator or admin (optional)">
+    <input id="us-search" placeholder="Search by name or email (optional)">
+    <button onclick="listUsers()">List users</button>
+    <input id="us-id" placeholder="User id, e.g. 3">
+    <input id="us-reason" placeholder="Reason for suspending (optional)">
+    <button onclick="suspendUser()">Suspend user</button>
+    <button onclick="reactivateUser()">Reactivate user</button>
+    <button onclick="showStats()">Show statistics</button>
+    <button onclick="showAudit()">Show audit log</button>
+  </section>
+
+    <section>
+    <h2>Account (any logged-in user)</h2>
+    <input id="ac-name" placeholder="Name">
+    <input id="ac-email" placeholder="Email">
+    <button onclick="loadAccount()">Load my account</button>
+    <button onclick="saveAccount()">Save name and email</button>
+    <input id="ac-current" type="password" placeholder="Current password">
+    <input id="ac-new" type="password" placeholder="New password (8+ characters)">
+    <button onclick="changePassword()">Change password</button>
+  </section>
+
+  <section>
+    <h2>Brand profile (log in as a brand first)</h2>
+    <input id="bp-name" placeholder="Business name (max 100 characters)">
+    <input id="bp-industry" placeholder="Industry, e.g. Food and drink">
+    <input id="bp-description" placeholder="Short description (max 500 characters)">
+    <button onclick="loadBrandProfile()">Load brand profile</button>
+    <button onclick="saveBrandProfile()">Save brand profile</button>
+  </section>
+
+  <section>
+    <h2>Disputes</h2>
+    <input id="ds-app" placeholder="Application id, e.g. 2 (brand or creator)">
+    <input id="ds-reason" placeholder="Why are you raising a dispute?">
+    <button onclick="openDispute()">Brand or creator: Open dispute</button>
+    <button onclick="myDisputes()">Brand or creator: My disputes</button>
+    <input id="ds-id" placeholder="Dispute id, e.g. 1 (admin)">
+    <input id="ds-decision" placeholder="Admin decision for both parties">
+    <button onclick="listDisputes()">Admin: List open disputes</button>
+    <button onclick="viewDispute()">Admin: View dispute</button>
+    <button onclick="resolveDispute()">Admin: Resolve dispute</button>
+  </section>
+
+  <h2>Server reply</h2>
+  <pre id="output">Nothing yet.</pre>
+
+  <script>
+    const output = document.getElementById('output');
+
+    // Sends a request to the server and shows the reply.
+    async function send(method, url, body) {
+      const response = await fetch(url, {
+        method: method,
+        headers: { 'Content-Type': 'application/json' },
+        body: body ? JSON.stringify(body) : undefined,
+      });
+      const data = await response.json();
+      output.textContent = response.status + '\n' + JSON.stringify(data, null, 2);
+    }
+
+    function registerUser() {
+      send('POST', '/api/register', {
+        name: document.getElementById('reg-name').value,
+        email: document.getElementById('reg-email').value,
+        password: document.getElementById('reg-password').value,
+        role: document.getElementById('reg-role').value,
+      });
+    }
+
+    function loginUser() {
+      send('POST', '/api/login', {
+        email: document.getElementById('login-email').value,
+        password: document.getElementById('login-password').value,
+      });
+    }
+
+    function whoAmI() { send('GET', '/api/me'); }
+    function logoutUser() { send('POST', '/api/logout'); }
+
+    
+    function saveProfile() {
+      send('PUT', '/api/profile', {
+        niche: document.getElementById('pf-niche').value,
+        followers: document.getElementById('pf-followers').value,
+        engagement_rate: document.getElementById('pf-engagement').value,
+        sample_link: document.getElementById('pf-link').value,
+      });
+    }
+
+    function loadProfile() { send('GET', '/api/profile'); }
+
+    function listPending() { send('GET', '/api/admin/profiles'); }
+
+    function reviewProfile(decision) {
+      const id = document.getElementById('rv-user').value;
+      send('POST', '/api/admin/profiles/' + id + '/review', {
+        decision: decision,
+        reason: document.getElementById('rv-reason').value,
+      });
+    }
+    
+    function submitContent() {
+      const id = document.getElementById('sb-app').value;
+      send('POST', '/api/applications/' + id + '/submit', {
+        link: document.getElementById('sb-link').value,
+        note: document.getElementById('sb-note').value,
+      });
+    }
+
+    function reviewContent(decision) {
+      const id = document.getElementById('sb-app').value;
+      send('POST', '/api/applications/' + id + '/review', {
+        decision: decision,
+        comment: document.getElementById('sb-comment').value,
+      });
+    }
+
+    function campaignFields() {
+      return {
+        title: document.getElementById('cp-title').value,
+        deliverables: document.getElementById('cp-deliverables').value,
+        niche: document.getElementById('cp-niche').value,
+        budget: document.getElementById('cp-budget').value,
+        min_followers: document.getElementById('cp-min').value,
+        max_followers: document.getElementById('cp-max').value,
+        deadline: document.getElementById('cp-deadline').value,
+      };
+    }
+
+    function campaignId() { return document.getElementById('cp-id').value; }
+
+    function createCampaign() { send('POST', '/api/campaigns', campaignFields()); }
+
+    function editCampaign() { send('PUT', '/api/campaigns/' + campaignId(), campaignFields()); }
+
+    function publishCampaign() { send('POST', '/api/campaigns/' + campaignId() + '/publish'); }
+
+    function cancelCampaign() {
+      if (!window.confirm('Cancel this campaign? This cannot be undone.')) return;
+      send('POST', '/api/campaigns/' + campaignId() + '/cancel');
+    }
+
+    function myCampaigns() { send('GET', '/api/campaigns/mine'); }
+
+    function browseCampaigns() {
+      const query = new URLSearchParams();
+      const niche = document.getElementById('br-niche').value;
+      const budget = document.getElementById('br-budget').value;
+      if (niche) query.set('niche', niche);
+      if (budget) query.set('minBudget', budget);
+      send('GET', '/api/campaigns?' + query.toString());
+    }
+
+    
+    function applyToCampaign() {
+      const id = document.getElementById('ap-campaign').value;
+      send('POST', '/api/campaigns/' + id + '/apply', {
+        message: document.getElementById('ap-message').value,
+      });
+    }
+
+    function myApplications() { send('GET', '/api/applications/mine'); }
+
+    function applicationId() { return document.getElementById('ap-id').value; }
+
+    function withdrawApplication() {
+      send('POST', '/api/applications/' + applicationId() + '/withdraw');
+    }
+
+    function campaignApplications() {
+      const id = document.getElementById('ap-campaign').value;
+      send('GET', '/api/campaigns/' + id + '/applications');
+    }
+
+    function decideApplication(decision) {
+      send('POST', '/api/applications/' + applicationId() + '/decision', {
+        decision: decision,
+        reason: document.getElementById('ap-reason').value,
+      });
+    }
+
+    
+    function rankedCreators() {
+      send('GET', '/api/campaigns/' + document.getElementById('mt-campaign').value + '/matches');
+    }
+
+    function myScore() {
+      send('GET', '/api/campaigns/' + document.getElementById('mt-campaign').value + '/score');
+    }
+
+    function loadWeights() { send('GET', '/api/admin/weights'); }
+
+    function saveWeights() {
+      send('PUT', '/api/admin/weights', {
+        niche: document.getElementById('w-niche').value,
+        follower: document.getElementById('w-follower').value,
+        engagement: document.getElementById('w-engagement').value,
+        rating: document.getElementById('w-rating').value,
+      });
+    }
+
+    
+    function submitContent() {
+      const id = document.getElementById('sb-app').value;
+      send('POST', '/api/applications/' + id + '/submit', {
+        link: document.getElementById('sb-link').value,
+        note: document.getElementById('sb-note').value,
+      });
+    }
+
+    function reviewContent(decision) {
+      const id = document.getElementById('sb-app').value;
+      send('POST', '/api/applications/' + id + '/review', {
+        decision: decision,
+        comment: document.getElementById('sb-comment').value,
+      });
+    }
+
+    
+    function listUsers() {
+      const query = new URLSearchParams();
+      const role = document.getElementById('us-role').value;
+      const text = document.getElementById('us-search').value;
+      if (role) query.set('role', role);
+      if (text) query.set('q', text);
+      send('GET', '/api/admin/users?' + query.toString());
+    }
+
+    function suspendUser() {
+      const id = document.getElementById('us-id').value;
+      send('POST', '/api/admin/users/' + id + '/suspend', {
+        reason: document.getElementById('us-reason').value,
+      });
+    }
+
+    function reactivateUser() {
+      send('POST', '/api/admin/users/' + document.getElementById('us-id').value + '/reactivate');
+    }
+
+    function showStats() { send('GET', '/api/admin/stats'); }
+
+    function showAudit() { send('GET', '/api/admin/audit'); }
+
+    
+    function loadAccount() { send('GET', '/api/account'); }
+
+    function saveAccount() {
+      send('PUT', '/api/account', {
+        name: document.getElementById('ac-name').value,
+        email: document.getElementById('ac-email').value,
+      });
+    }
+
+    function changePassword() {
+      send('PUT', '/api/account/password', {
+        current_password: document.getElementById('ac-current').value,
+        new_password: document.getElementById('ac-new').value,
+      });
+    }
+
+    function loadBrandProfile() { send('GET', '/api/brand-profile'); }
+
+    function saveBrandProfile() {
+      send('PUT', '/api/brand-profile', {
+        business_name: document.getElementById('bp-name').value,
+        industry: document.getElementById('bp-industry').value,
+        description: document.getElementById('bp-description').value,
+      });
+    }
+
+    function openDispute() {
+      send('POST', '/api/applications/' + document.getElementById('ds-app').value + '/dispute', {
+        reason: document.getElementById('ds-reason').value,
+      });
+    }
+
+    function myDisputes() { send('GET', '/api/disputes/mine'); }
+
+    function listDisputes() { send('GET', '/api/admin/disputes?status=Open'); }
+
+    function viewDispute() { send('GET', '/api/admin/disputes/' + document.getElementById('ds-id').value); }
+
+    function resolveDispute() {
+      send('POST', '/api/admin/disputes/' + document.getElementById('ds-id').value + '/resolve', {
+        decision: document.getElementById('ds-decision').value,
+      });
+    }
+    
+  </script>
+</body>
+</html>
